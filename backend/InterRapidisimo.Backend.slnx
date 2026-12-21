@@ -7,5 +7,6 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/InterRapidisimo.Domain.Tests/InterRapidisimo.Domain.Tests.csproj" />
+    <Project Path="tests/InterRapidisimo.Api.Tests/InterRapidisimo.Api.Tests.csproj" />
   </Folder>
 </Solution>

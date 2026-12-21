@@ -34,3 +34,10 @@ yarn-error.log*
 !.vscode/extensions.json
 Thumbs.db
 .DS_Store
+
+# ---------- Reportes de cobertura ----------
+coverage/
+*.cobertura.xml
+
+# ---------- Liquibase ----------
+database-liquibase/liquibase.local.properties
