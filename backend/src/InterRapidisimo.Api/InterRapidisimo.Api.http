@@ -1,0 +1,41 @@
+@api = http://localhost:5080
+
+### 1) Login (copie el token de la respuesta)
+# @name login
+POST {{api}}/api/auth/login
+Content-Type: application/json
+
+{ "usuario": "operador", "contrasena": "Inter2026*" }
+
+### 2) Registrar el Ejemplo 2 del enunciado (total esperado 62.207,25)
+POST {{api}}/api/envios
+Authorization: Bearer {{login.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "remitente":    { "tipoDocumento": "CC", "numeroDocumento": "1020304050", "primerNombre": "María", "primerApellido": "Peña",
+                    "ciudadDane": "11001", "direccion": "Cra 7 # 45-10", "telefono": "3001234567" },
+  "destinatario": { "tipoDocumento": "CC", "numeroDocumento": "80123456", "primerNombre": "Carlos", "primerApellido": "Rodríguez",
+                    "ciudadDane": "05001", "direccion": "Calle 10 # 43A-20", "telefono": "6045551234" },
+  "paquete": { "largoM": 0.5, "anchoM": 0.5, "altoM": 0.4, "pesoKg": 8, "valorDeclarado": 600000 }
+}
+
+### 3) Rechazo por valor declarado (422)
+POST {{api}}/api/envios
+Authorization: Bearer {{login.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "remitente":    { "tipoDocumento": "CC", "numeroDocumento": "1020304050", "primerNombre": "María", "primerApellido": "Peña",
+                    "ciudadDane": "11001", "direccion": "Cra 7 # 45-10", "telefono": "3001234567" },
+  "destinatario": { "tipoDocumento": "CC", "numeroDocumento": "80123456", "primerNombre": "Carlos", "primerApellido": "Rodríguez",
+                    "ciudadDane": "05001", "direccion": "Calle 10 # 43A-20", "telefono": "6045551234" },
+  "paquete": { "largoM": 0.4, "anchoM": 0.3, "altoM": 0.2, "pesoKg": 4, "valorDeclarado": 1500001 }
+}
+
+### 4) Sin token (401)
+GET {{api}}/api/envios
+
+### 5) Reporte
+GET {{api}}/api/envios
+Authorization: Bearer {{login.response.body.$.token}}

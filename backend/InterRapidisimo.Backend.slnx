@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/InterRapidisimo.Domain/InterRapidisimo.Domain.csproj" />
+    <Project Path="src/InterRapidisimo.Application/InterRapidisimo.Application.csproj" />
+    <Project Path="src/InterRapidisimo.Infrastructure/InterRapidisimo.Infrastructure.csproj" />
+    <Project Path="src/InterRapidisimo.Api/InterRapidisimo.Api.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/InterRapidisimo.Domain.Tests/InterRapidisimo.Domain.Tests.csproj" />
+  </Folder>
+</Solution>
