@@ -1,0 +1,6 @@
+# Changelog maestro: incluye los archivos de cambios en orden.
+# Regla: un changeset ya aplicado NUNCA se edita (Liquibase valida su checksum); se agrega uno nuevo.
+databaseChangeLog:
+  - include:
+      file: changesets/001-esquema-inicial.sql
+      relativeToChangelogFile: true
