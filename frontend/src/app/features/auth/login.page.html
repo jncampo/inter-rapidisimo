@@ -1,0 +1,29 @@
+<div class="login">
+  <form class="login__tarjeta tarjeta" (submit)="$event.preventDefault(); ingresar()" novalidate>
+    <div class="login__marca">Inter <strong>Rapidísimo</strong></div>
+    <h1>Iniciar sesión</h1>
+
+    @if (motivo() === 'expirada') {
+      <div class="alerta alerta--aviso">Su sesión expiró. Ingrese nuevamente.</div>
+    }
+
+    <label class="campo">
+      <span>Usuario</span>
+      <input autocomplete="username" maxlength="50" [value]="usuario()" (input)="escribir('usuario', $event)" />
+    </label>
+
+    <label class="campo">
+      <span>Contraseña</span>
+      <input type="password" autocomplete="current-password" maxlength="100"
+             [value]="contrasena()" (input)="escribir('contrasena', $event)" />
+    </label>
+
+    @if (error(); as e) {
+      <div class="alerta alerta--error">{{ e }}</div>
+    }
+
+    <button type="submit" class="boton boton--bloque" [disabled]="!puedeEnviar()">
+      {{ enviando() ? 'Ingresando…' : 'Ingresar' }}
+    </button>
+  </form>
+</div>

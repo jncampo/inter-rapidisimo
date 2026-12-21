@@ -1,0 +1,92 @@
+<div class="modal no-imprimir-fondo" role="dialog" aria-modal="true" (click)="cerrar.emit()">
+  <div class="modal__contenido" (click)="$event.stopPropagation()">
+    <div class="modal__acciones no-imprimir">
+      <button type="button" class="boton" (click)="imprimir()">Imprimir</button>
+      <button type="button" class="boton boton--secundario" (click)="cerrar.emit()">Cerrar</button>
+    </div>
+
+    @let e = envio();
+    <article class="documento area-impresion">
+      <header class="documento__encabezado">
+        <div>
+          <div class="documento__marca">Inter <strong>Rapidísimo</strong></div>
+          <div class="documento__subtitulo">{{ tipo() === 'remesa' ? 'Remesa / Guía de transporte' : 'Factura de venta' }}</div>
+        </div>
+        <div class="documento__numero">
+          <span>{{ tipo() === 'remesa' ? 'Remesa N.º' : 'Factura N.º' }}</span>
+          <strong>{{ tipo() === 'factura' ? 'FV-' : '' }}{{ e.numeroRemesa }}</strong>
+          <small>{{ e.fechaCreacionUtc | date: 'dd/MM/yyyy HH:mm' }}</small>
+        </div>
+      </header>
+
+      @if (tipo() === 'remesa') {
+        <section class="documento__dos-columnas">
+          <div>
+            <h3>Remitente (origen)</h3>
+            <p><strong>{{ e.remitente.nombreCompleto }}</strong></p>
+            <p>{{ e.remitente.tipoDocumento }} {{ e.remitente.numeroDocumento }}</p>
+            <p>{{ e.remitente.direccion }}</p>
+            <p>{{ e.remitente.ciudadNombre }} – {{ e.remitente.departamento }}</p>
+            <p>Tel. {{ e.remitente.telefono }}</p>
+          </div>
+          <div>
+            <h3>Destinatario (destino)</h3>
+            <p><strong>{{ e.destinatario.nombreCompleto }}</strong></p>
+            <p>{{ e.destinatario.tipoDocumento }} {{ e.destinatario.numeroDocumento }}</p>
+            <p>{{ e.destinatario.direccion }}</p>
+            <p>{{ e.destinatario.ciudadNombre }} – {{ e.destinatario.departamento }}</p>
+            <p>Tel. {{ e.destinatario.telefono }}</p>
+          </div>
+        </section>
+
+        <table class="documento__tabla">
+          <thead>
+            <tr><th>Dimensiones (L × A × H)</th><th>Volumen</th><th>Peso</th><th>Valor declarado</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>{{ e.paquete.largoM | number: '1.0-3' }} × {{ e.paquete.anchoM | number: '1.0-3' }} × {{ e.paquete.altoM | number: '1.0-3' }} m</td>
+              <td>{{ e.paquete.volumenM3 | number: '1.0-3' }} m³</td>
+              <td>{{ e.paquete.pesoKg | number: '1.0-3' }} kg</td>
+              <td>{{ e.paquete.valorDeclarado | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="documento__firmas">
+          <div>Firma remitente</div>
+          <div>Firma mensajero</div>
+          <div>Recibido destinatario</div>
+        </div>
+      } @else {
+        <section class="documento__cliente">
+          <h3>Facturado a (remitente)</h3>
+          <p><strong>{{ e.remitente.nombreCompleto }}</strong></p>
+          <p>{{ e.remitente.tipoDocumento }} {{ e.remitente.numeroDocumento }} · Tel. {{ e.remitente.telefono }}</p>
+          <p>{{ e.remitente.direccion }}, {{ e.remitente.ciudadNombre }} – {{ e.remitente.departamento }}</p>
+        </section>
+
+        <table class="documento__tabla">
+          <thead><tr><th>Concepto</th><th class="num">Valor</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>Servicio de envío remesa {{ e.numeroRemesa }}: {{ e.remitente.ciudadNombre }} → {{ e.destinatario.ciudadNombre }}
+                ({{ e.paquete.pesoKg | number: '1.0-3' }} kg)</td>
+              <td class="num">{{ e.liquidacion.valorBruto | currency: 'COP' : 'symbol-narrow' : '1.2-2' }}</td>
+            </tr>
+            <tr>
+              <td>Cargo por valor declarado ({{ e.liquidacion.porcentajeRecargo | number: '1.1-2' }} % sobre
+                {{ e.paquete.valorDeclarado | currency: 'COP' : 'symbol-narrow' : '1.0-0' }})</td>
+              <td class="num">{{ e.liquidacion.cargoValorDeclarado | currency: 'COP' : 'symbol-narrow' : '1.2-2' }}</td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr><td>Valor bruto (subtotal)</td><td class="num">{{ e.liquidacion.subtotal | currency: 'COP' : 'symbol-narrow' : '1.2-2' }}</td></tr>
+            <tr><td>IVA ({{ e.liquidacion.porcentajeIva | number: '1.0-2' }} %)</td><td class="num">{{ e.liquidacion.valorIva | currency: 'COP' : 'symbol-narrow' : '1.2-2' }}</td></tr>
+            <tr class="total"><td>Total a pagar</td><td class="num">{{ e.liquidacion.total | currency: 'COP' : 'symbol-narrow' : '1.2-2' }}</td></tr>
+          </tfoot>
+        </table>
+      }
+    </article>
+  </div>
+</div>

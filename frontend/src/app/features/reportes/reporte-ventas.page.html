@@ -1,0 +1,60 @@
+<section class="pagina">
+  <header class="pagina__encabezado pagina__encabezado--fila">
+    <div>
+      <h1>Reporte de ventas</h1>
+      <p>{{ ventasFiltradas().length }} ventas · Total {{ totalVendido() | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</p>
+    </div>
+    <div class="pagina__herramientas">
+      <input class="buscador" placeholder="Buscar remesa, ciudad o remitente" [value]="filtro()" (input)="filtrar($event)" />
+      <button type="button" class="boton boton--secundario" (click)="cargar()">Actualizar</button>
+    </div>
+  </header>
+
+  @if (error(); as e) {
+    <div class="alerta alerta--error">{{ e }}</div>
+  }
+
+  <div class="tarjeta tabla-contenedor">
+    <table class="tabla">
+      <thead>
+        <tr>
+          <th>N.º guía (remesa)</th>
+          <th>Fecha</th>
+          <th>Origen</th>
+          <th>Destino</th>
+          <th class="num">Peso</th>
+          <th class="num">Valor declarado</th>
+          <th class="num">Total</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (cargando()) {
+          <tr><td colspan="8" class="tabla__vacio">Cargando…</td></tr>
+        } @else {
+          @for (v of ventasFiltradas(); track v.numeroRemesa) {
+            <tr>
+              <td><strong>{{ v.numeroRemesa }}</strong></td>
+              <td>{{ v.fechaCreacionUtc | date: 'dd/MM/yyyy HH:mm' }}</td>
+              <td>{{ v.remitente.ciudadNombre }}<br /><small>{{ v.remitente.direccion }}</small></td>
+              <td>{{ v.destinatario.ciudadNombre }}<br /><small>{{ v.destinatario.direccion }}</small></td>
+              <td class="num">{{ v.paquete.pesoKg | number: '1.0-3' }} kg</td>
+              <td class="num">{{ v.paquete.valorDeclarado | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</td>
+              <td class="num">{{ v.liquidacion.total | currency: 'COP' : 'symbol-narrow' : '1.2-2' }}</td>
+              <td class="tabla__acciones">
+                <button type="button" class="boton boton--pequeno" (click)="seleccion.set({ envio: v, tipo: 'remesa' })">Imprimir guía</button>
+                <button type="button" class="boton boton--pequeno" (click)="seleccion.set({ envio: v, tipo: 'factura' })">Imprimir factura</button>
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="8" class="tabla__vacio">No hay ventas registradas.</td></tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (seleccion(); as s) {
+    <app-documento-envio [envio]="s.envio" [tipo]="s.tipo" (cerrar)="seleccion.set(null)" />
+  }
+</section>

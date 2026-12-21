@@ -1,0 +1,121 @@
+<section class="pagina">
+  <header class="pagina__encabezado">
+    <h1>Registrar envío</h1>
+    <p>Admisión, liquidación y facturación de paquetes.</p>
+  </header>
+
+  @if (errorCarga(); as error) {
+    <div class="alerta alerta--error">
+      No fue posible cargar los parámetros: {{ error }}
+      <button type="button" class="boton boton--secundario" (click)="cargarDatos()">Reintentar</button>
+    </div>
+  }
+
+  @if (envioRegistrado(); as envio) {
+    <div #confirmacion class="confirmacion tarjeta">
+      <div>
+        <span class="confirmacion__etiqueta">Venta registrada · Número de remesa</span>
+        <strong class="confirmacion__numero">{{ envio.numeroRemesa }}</strong>
+        <span>Total cobrado: <strong>{{ envio.liquidacion.total | currency: 'COP' : 'symbol-narrow' : '1.2-2' }}</strong>
+          · Factura a nombre de {{ envio.remitente.nombreCompleto }}</span>
+      </div>
+      <div class="confirmacion__acciones">
+        <button type="button" class="boton" (click)="documentoAbierto.set('remesa')">Imprimir remesa</button>
+        <button type="button" class="boton" (click)="documentoAbierto.set('factura')">Generar factura</button>
+        <button type="button" class="boton boton--secundario" (click)="nuevaVenta()">Nueva venta</button>
+      </div>
+    </div>
+
+    @if (documentoAbierto(); as tipo) {
+      <app-documento-envio [envio]="envio" [tipo]="tipo" (cerrar)="documentoAbierto.set(null)" />
+    }
+  } @else {
+    <form class="registro" (submit)="$event.preventDefault(); registrar()" novalidate>
+      <div class="registro__datos">
+        <app-persona-form titulo="Remitente (origen)" prefijo="remitente"
+                          [ciudades]="ciudades()" [tiposDocumento]="tiposDocumento()"
+                          [mostrarTodosLosErrores]="intentoEnviar()" [(persona)]="remitente" />
+
+        <app-persona-form titulo="Destinatario (destino)" prefijo="destinatario"
+                          [ciudades]="ciudades()" [tiposDocumento]="tiposDocumento()"
+                          [mostrarTodosLosErrores]="intentoEnviar()" [(persona)]="destinatario" />
+
+        <fieldset class="tarjeta">
+          <legend class="tarjeta__titulo">Paquete</legend>
+          <div class="rejilla rejilla--5">
+            <label class="campo">
+              <span>Largo (m) *</span>
+              <input inputmode="decimal" appRestringir="decimal" maxlength="8" placeholder="0.40"
+                     [value]="paquete().largoM" (input)="actualizarPaquete('largoM', $event)" />
+              @if (errorPaquete('largoM'); as e) { <small class="campo__error">{{ e }}</small> }
+            </label>
+            <label class="campo">
+              <span>Ancho (m) *</span>
+              <input inputmode="decimal" appRestringir="decimal" maxlength="8" placeholder="0.30"
+                     [value]="paquete().anchoM" (input)="actualizarPaquete('anchoM', $event)" />
+              @if (errorPaquete('anchoM'); as e) { <small class="campo__error">{{ e }}</small> }
+            </label>
+            <label class="campo">
+              <span>Alto (m) *</span>
+              <input inputmode="decimal" appRestringir="decimal" maxlength="8" placeholder="0.20"
+                     [value]="paquete().altoM" (input)="actualizarPaquete('altoM', $event)" />
+              @if (errorPaquete('altoM'); as e) { <small class="campo__error">{{ e }}</small> }
+            </label>
+            <label class="campo">
+              <span>Peso (kg) *</span>
+              <input inputmode="decimal" appRestringir="decimal" maxlength="8" placeholder="4"
+                     [value]="paquete().pesoKg" (input)="actualizarPaquete('pesoKg', $event)" />
+              @if (errorPaquete('pesoKg'); as e) { <small class="campo__error">{{ e }}</small> }
+            </label>
+            <label class="campo">
+              <span>Valor declarado (COP) *</span>
+              <input inputmode="numeric" appRestringir="numeros" maxlength="10" placeholder="80000"
+                     [value]="paquete().valorDeclarado" (input)="actualizarPaquete('valorDeclarado', $event)" />
+              @if (errorPaquete('valorDeclarado'); as e) { <small class="campo__error">{{ e }}</small> }
+            </label>
+          </div>
+        </fieldset>
+      </div>
+
+      <aside class="resumen tarjeta">
+        <h2 class="tarjeta__titulo">Liquidación</h2>
+
+        <dl class="resumen__lista">
+          <dt>Volumen</dt>
+          <dd>{{ volumenM3() !== null ? (volumenM3() | number: '1.0-3') + ' m³' : '—' }}
+            @if (config(); as c) { <small>máx. {{ c.volumenMaximoM3 | number: '1.0-3' }} m³</small> }</dd>
+        </dl>
+
+        @if (ventaBloqueada(); as motivo) {
+          <div class="alerta alerta--error"><strong>Venta bloqueada.</strong> {{ motivo }}</div>
+        } @else if (preliquidacion(); as l) {
+          <dl class="resumen__lista">
+            <dt>Valor bruto (peso)</dt><dd>{{ l.valorBruto | currency: 'COP' : 'symbol-narrow' : '1.2-2' }}</dd>
+            <dt>Cargo valor declarado ({{ l.porcentajeRecargo | number: '1.1-2' }} %)</dt>
+            <dd>{{ l.cargoValorDeclarado | currency: 'COP' : 'symbol-narrow' : '1.2-2' }}</dd>
+            <dt>Subtotal</dt><dd>{{ l.subtotal | currency: 'COP' : 'symbol-narrow' : '1.2-2' }}</dd>
+            <dt>IVA ({{ l.porcentajeIva | number: '1.0-2' }} %)</dt><dd>{{ l.valorIva | currency: 'COP' : 'symbol-narrow' : '1.2-2' }}</dd>
+          </dl>
+          <div class="resumen__total">
+            <span>Total a pagar</span>
+            <strong>{{ l.total | currency: 'COP' : 'symbol-narrow' : '1.2-2' }}</strong>
+          </div>
+        } @else {
+          <p class="resumen__vacio">Ingrese peso, valor declarado y dimensiones para ver el cálculo.</p>
+        }
+
+        @if (errorServidor(); as e) {
+          <div class="alerta alerta--error">{{ e }}</div>
+        }
+        @if (intentoEnviar() && !formularioValido()) {
+          <div class="alerta alerta--aviso">Revise los campos marcados.</div>
+        }
+
+        <button type="submit" class="boton boton--bloque" [disabled]="enviando() || !config()">
+          {{ enviando() ? 'Registrando…' : 'Registrar venta' }}
+        </button>
+        <small class="resumen__nota">Cálculo informativo. El valor oficial lo confirma el servidor al registrar.</small>
+      </aside>
+    </form>
+  }
+</section>

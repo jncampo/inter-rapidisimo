@@ -1,0 +1,83 @@
+<fieldset class="tarjeta">
+  <legend class="tarjeta__titulo">{{ titulo() }}</legend>
+
+  <div class="rejilla rejilla--2">
+    <label class="campo">
+      <span>Tipo de documento *</span>
+      <select [id]="prefijo() + '-tipo'" (change)="actualizar('tipoDocumento', $event)" (blur)="tocar('tipoDocumento')">
+        @for (t of tiposDocumento(); track t.codigo) {
+          <option [value]="t.codigo" [selected]="t.codigo === persona().tipoDocumento">{{ t.nombre }}</option>
+        }
+      </select>
+      @if (error('tipoDocumento'); as e) { <small class="campo__error">{{ e }}</small> }
+    </label>
+
+    <label class="campo">
+      <span>Número de documento *</span>
+      <input [id]="prefijo() + '-documento'" maxlength="12" autocomplete="off"
+             [appRestringir]="restriccionDocumento()"
+             [attr.inputmode]="reglaDocumento()?.soloNumeros ? 'numeric' : 'text'"
+             [value]="persona().numeroDocumento"
+             (input)="actualizar('numeroDocumento', $event)" (blur)="tocar('numeroDocumento')" />
+      @if (error('numeroDocumento'); as e) {
+        <small class="campo__error">{{ e }}</small>
+      } @else if (reglaDocumento(); as regla) {
+        <small class="campo__ayuda">{{ regla.ayuda }}</small>
+      }
+    </label>
+  </div>
+
+  <div class="rejilla rejilla--4">
+    <label class="campo">
+      <span>Primer nombre *</span>
+      <input maxlength="50" appRestringir="letras" [value]="persona().primerNombre"
+             (input)="actualizar('primerNombre', $event)" (blur)="tocar('primerNombre')" />
+      @if (error('primerNombre'); as e) { <small class="campo__error">{{ e }}</small> }
+    </label>
+    <label class="campo">
+      <span>Segundo nombre</span>
+      <input maxlength="50" appRestringir="letras" [value]="persona().segundoNombre"
+             (input)="actualizar('segundoNombre', $event)" (blur)="tocar('segundoNombre')" />
+      @if (error('segundoNombre'); as e) { <small class="campo__error">{{ e }}</small> }
+    </label>
+    <label class="campo">
+      <span>Primer apellido *</span>
+      <input maxlength="50" appRestringir="letras" [value]="persona().primerApellido"
+             (input)="actualizar('primerApellido', $event)" (blur)="tocar('primerApellido')" />
+      @if (error('primerApellido'); as e) { <small class="campo__error">{{ e }}</small> }
+    </label>
+    <label class="campo">
+      <span>Segundo apellido</span>
+      <input maxlength="50" appRestringir="letras" [value]="persona().segundoApellido"
+             (input)="actualizar('segundoApellido', $event)" (blur)="tocar('segundoApellido')" />
+      @if (error('segundoApellido'); as e) { <small class="campo__error">{{ e }}</small> }
+    </label>
+  </div>
+
+  <div class="rejilla rejilla--3">
+    <label class="campo">
+      <span>Ciudad *</span>
+      <select (change)="actualizar('ciudadDane', $event)" (blur)="tocar('ciudadDane')">
+        <option value="" [selected]="!persona().ciudadDane">Seleccione…</option>
+        @for (c of ciudades(); track c.codigoDane) {
+          <option [value]="c.codigoDane" [selected]="c.codigoDane === persona().ciudadDane">
+            {{ c.nombre }} ({{ c.departamento }})
+          </option>
+        }
+      </select>
+      @if (error('ciudadDane'); as e) { <small class="campo__error">{{ e }}</small> }
+    </label>
+    <label class="campo">
+      <span>Dirección *</span>
+      <input maxlength="150" appRestringir="direccion" placeholder="Cra 7 # 45-10" [value]="persona().direccion"
+             (input)="actualizar('direccion', $event)" (blur)="tocar('direccion')" />
+      @if (error('direccion'); as e) { <small class="campo__error">{{ e }}</small> }
+    </label>
+    <label class="campo">
+      <span>Teléfono *</span>
+      <input maxlength="10" inputmode="numeric" appRestringir="numeros" [value]="persona().telefono"
+             (input)="actualizar('telefono', $event)" (blur)="tocar('telefono')" />
+      @if (error('telefono'); as e) { <small class="campo__error">{{ e }}</small> }
+    </label>
+  </div>
+</fieldset>
