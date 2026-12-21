@@ -4,14 +4,15 @@ Aplicación para la cadena de valor logística: **admisión, liquidación, factu
 
 | Carpeta | Tecnología | Se abre con |
 |---|---|---|
-| `database/` | Proyecto SQL Server SDK (`Microsoft.Build.Sql`) – fuente oficial del esquema | Visual Studio 2026 → `InterRapidisimo.Database.slnx` |
+| `database/` | Proyecto SQL Server SDK-style (`Microsoft.Build.Sql`) – fuente oficial del esquema | VS Code + extensión *SQL Database Projects* (o `dotnet build`) |
 | `backend/`  | .NET 10, arquitectura hexagonal, EF Core, JWT, Swagger, xUnit | Visual Studio 2026 → `InterRapidisimo.Backend.slnx` |
 | `frontend/` | Angular 22 (Standalone, DDD, Signals, Vitest) | VS Code |
 
 ## Requisitos
 
 - .NET SDK 10.0.x
-- SQL Server LocalDB (`(localdb)\MSSQLLocalDB`) o cualquier SQL Server 2019+
+- SQL Server 2019+ (se desarrolló contra una instancia local `localhost` con autenticación de Windows; también funciona con LocalDB `(localdb)\MSSQLLocalDB` cambiando la cadena de conexión)
+- Visual Studio Code con las extensiones **SQL Server (mssql)** y **SQL Database Projects** (opcional: también se puede usar solo la línea de comandos)
 - Node.js 22.22+ o 24.x y Angular CLI 22 (`npm i -g @angular/cli@22`)
 
 ## Credenciales del usuario de prueba
@@ -26,14 +27,31 @@ El usuario lo crea automáticamente el Data Seeding al arrancar la API. La contr
 
 ### 1. Base de datos
 
-**Opción A – Visual Studio:** abrir `database/InterRapidisimo.Database.slnx` → clic derecho en el proyecto → **Publish** → *Load Profile* `InterRapidisimo.Database.publish.xml` → **Publish**. Crea `InterRapidisimoDb` en LocalDB.
+#### Cómo está construido el proyecto `database`
 
-**Opción B – Línea de comandos:**
+| Aspecto | Detalle |
+|---|---|
+| Formato | Proyecto SQL **SDK-style** basado en el SDK `Microsoft.Build.Sql` (archivo `InterRapidisimo.Database.sqlproj`). Compila con el .NET SDK y genera un `.dacpac`. |
+| Herramienta de edición | **Visual Studio Code** con las extensiones de Microsoft **SQL Database Projects** (abrir, compilar, publicar) y **SQL Server (mssql)** (conexión, consultas y *Schema Compare*). |
+| ¿Por qué no Visual Studio 2026? | Visual Studio 2026 solo soporta el formato de proyecto SQL original; los proyectos SDK-style están disponibles en VS Code, en la línea de comandos y como componente *preview* de Visual Studio 2022. Se eligió SDK-style porque es el formato moderno recomendado por Microsoft y compila en cualquier máquina con `dotnet build`, sin depender de un IDE. |
+| Contenido | Solo **esquema**: `Tables/` (una tabla por archivo, con PK, FK y `CHECK`) y `Sequences/SeqNumeroRemesa.sql` (consecutivo desde 1000001). |
+| Poblamiento | El proyecto SQL **no inserta datos**. Toda la carga inicial (usuario con contraseña en hash, parámetros, rangos, tipos de documento y 32 capitales) la hace el backend al arrancar, en la capa de Infraestructura, como exige el enunciado. Así hay una única fuente de datos semilla. |
+
+#### Opción A – VS Code (interfaz gráfica)
+
+1. Instalar las extensiones **SQL Server (mssql)** y **SQL Database Projects** (ambas de Microsoft).
+2. Vista **Database Projects** → *Open Existing* → `database/InterRapidisimo.Database.sqlproj`.
+3. Clic derecho en el proyecto → **Build**.
+4. Clic derecho → **Publish** → servidor `localhost` (autenticación Windows, *Trust server certificate*), base `InterRapidisimoDb`. Con **Generate Script** se puede revisar el SQL antes de aplicarlo.
+5. Para comparar el proyecto con la base: clic derecho → **Schema Compare** (origen: proyecto, destino: base) → **Compare** → **Apply** o **Generate Script**.
+
+#### Opción B – Línea de comandos
+
 ```bash
 dotnet build database/InterRapidisimo.Database.sqlproj
 dotnet tool install -g microsoft.sqlpackage
 sqlpackage /Action:Publish /SourceFile:database/bin/Debug/InterRapidisimo.Database.dacpac \
-  /TargetConnectionString:"Server=(localdb)\MSSQLLocalDB;Database=InterRapidisimoDb;Trusted_Connection=True;TrustServerCertificate=True"
+  /TargetConnectionString:"Server=localhost;Database=InterRapidisimoDb;Trusted_Connection=True;TrustServerCertificate=True"
 ```
 
 Para otro servidor, ajuste la cadena `ConnectionStrings:InterRapidisimoDb` en `backend/src/InterRapidisimo.Api/appsettings.json`.
@@ -105,7 +123,7 @@ Infrastructure (adaptadores de salida) ─┘  EF Core · PBKDF2 · JWT · Seedi
 **Ciclos de vida de DI:** casos de uso, repositorios y `DbContext` → *Scoped* (uno por petición). Hash de contraseñas y generador de JWT → *Singleton* (sin estado). `TimeProvider` → *Singleton* (permite controlar el reloj en pruebas).
 
 ### Base de datos como proyecto propio
-El esquema vive en `database/` (tablas, restricciones `CHECK`, llaves foráneas, secuencia). Ventajas frente a migraciones de EF: el esquema es revisable como SQL, se versiona y se despliega como `.dacpac` con *diff* incremental. El backend solo mapea esas tablas.
+El esquema vive en `database/` (tablas, restricciones `CHECK`, llaves foráneas, secuencia), en un proyecto SQL SDK-style editado con VS Code (ver *Cómo está construido el proyecto `database`*). Ventajas frente a migraciones de EF: el esquema es revisable como SQL, se versiona y se despliega como `.dacpac` con *diff* incremental. El backend solo mapea esas tablas.
 
 - **Consecutivo de remesa:** `SEQUENCE dbo.SeqNumeroRemesa START WITH 1000001 NO CACHE`, usada como `DEFAULT` de la columna. Es atómica bajo concurrencia (dos ventas simultáneas nunca obtienen el mismo número) y `NO CACHE` evita saltos al reiniciar el motor.
 - **Venta autocontenida:** `Envio` guarda los porcentajes de recargo e IVA aplicados. Si mañana cambia el IVA, las facturas antiguas se reimprimen con los valores con que se vendieron.
