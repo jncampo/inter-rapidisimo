@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Perfil de publicación para la base de DESARROLLO (InterRapidisimoDb_Dev).
+     La base de la entrega (InterRapidisimoDb) se publica con InterRapidisimo.Database.publish.xml. -->
+<Project ToolsVersion="Current" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <TargetDatabaseName>InterRapidisimoDb_Dev</TargetDatabaseName>
+    <DeployScriptFileName>InterRapidisimo.Database.Dev.sql</DeployScriptFileName>
+    <TargetConnectionString>Data Source=localhost;Integrated Security=True;Encrypt=True;Trust Server Certificate=True</TargetConnectionString>
+    <BlockOnPossibleDataLoss>True</BlockOnPossibleDataLoss>
+    <ProfileVersionNumber>1</ProfileVersionNumber>
+  </PropertyGroup>
+</Project>
