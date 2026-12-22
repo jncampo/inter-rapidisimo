@@ -4,3 +4,20 @@ databaseChangeLog:
   - include:
       file: changesets/001-esquema-inicial.sql
       relativeToChangelogFile: true
+  # Modelo v2: estructura, poblamiento, migración de envíos y restricciones (ver "Decisiones del modelo.md").
+  - include:
+      file: changesets/002-estructura-modelo-v2.sql
+      relativeToChangelogFile: true
+  - include:
+      file: changesets/003-poblamiento-inicial.sql
+      relativeToChangelogFile: true
+  - include:
+      file: changesets/004-migracion-envios.sql
+      relativeToChangelogFile: true
+  - include:
+      file: changesets/005-restricciones-indices.sql
+      relativeToChangelogFile: true
+  # 006-eliminar-respaldos-v1.sql se incluye solo después de verificar la migración:
+  # - include:
+  #     file: changesets/006-eliminar-respaldos-v1.sql
+  #     relativeToChangelogFile: true

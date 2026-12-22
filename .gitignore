@@ -41,3 +41,4 @@ coverage/
 
 # ---------- Liquibase ----------
 database-liquibase/liquibase.local.properties
+database-liquibase/salida/

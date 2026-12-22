@@ -1,0 +1,96 @@
+{
+    // Tareas para ejecutar Liquibase desde VS Code (abrir la carpeta database-liquibase).
+    // Menú Terminal > Ejecutar tarea… (o Ctrl+Shift+P > "Tasks: Run Task").
+    // La contraseña de inter_liquibase se pide en cada ejecución y no se guarda en ningún archivo:
+    // solo vive en la variable LIQUIBASE_COMMAND_PASSWORD de ese proceso.
+    "version": "2.0.0",
+    "options": {
+        "cwd": "${workspaceFolder}",
+        "shell": {
+            "executable": "powershell.exe",
+            "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-Command"]
+        },
+        "env": {
+            "LIQUIBASE_COMMAND_PASSWORD": "${input:clave}"
+        }
+    },
+    "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+    },
+    "problemMatcher": [],
+    "tasks": [
+        {
+            "label": "Liquibase: 1. Estado (status)",
+            "detail": "Lista los changesets pendientes de aplicar",
+            "type": "shell",
+            "command": "liquibase status --verbose"
+        },
+        {
+            "label": "Liquibase: 2. Validar changelog (validate)",
+            "detail": "Revisa que el changelog esté bien formado y que no se hayan editado changesets aplicados",
+            "type": "shell",
+            "command": "liquibase validate"
+        },
+        {
+            "label": "Liquibase: 3. Ver SQL a ejecutar (update-sql)",
+            "detail": "Genera el SQL pendiente en salida/update.sql y lo abre, sin aplicar nada",
+            "type": "shell",
+            "command": "New-Item -ItemType Directory -Force salida | Out-Null; liquibase update-sql --output-file=salida/update.sql; if ($LASTEXITCODE -eq 0) { code salida/update.sql }"
+        },
+        {
+            "label": "Liquibase: 4. Aplicar cambios (update)",
+            "detail": "Aplica los changesets pendientes a InterRapidisimoDb_Dev (pide confirmación)",
+            "type": "shell",
+            "command": "if ('${input:confirmarUpdate}' -ne 'Aplicar') { Write-Host 'Cancelado: no se aplicó ningún cambio.'; exit 1 }; liquibase update"
+        },
+        {
+            "label": "Liquibase: 5. Historial (history)",
+            "detail": "Muestra los changesets aplicados",
+            "type": "shell",
+            "command": "liquibase history"
+        },
+        {
+            "label": "Liquibase: Marcar solo el 001 como aplicado (changelog-sync)",
+            "detail": "Solo si la base ya tiene el esquema 001 (publicada con el .dacpac) y status lo muestra pendiente",
+            "type": "shell",
+            "command": "if ('${input:confirmarSync}' -ne 'Marcar') { Write-Host 'Cancelado.'; exit 1 }; liquibase changelog-sync --changelog-file=changelog/changesets/001-esquema-inicial.sql"
+        },
+        {
+            "label": "Liquibase: Deshacer el último changeset (rollback-count 1)",
+            "detail": "Ejecuta el --rollback del último changeset aplicado (pide confirmación)",
+            "type": "shell",
+            "command": "if ('${input:confirmarRollback}' -ne 'Deshacer') { Write-Host 'Cancelado.'; exit 1 }; liquibase rollback-count --count=1"
+        }
+    ],
+    "inputs": [
+        {
+            "id": "clave",
+            "type": "promptString",
+            "description": "Contraseña del usuario SQL inter_liquibase",
+            "password": true
+        },
+        {
+            "id": "confirmarUpdate",
+            "type": "pickString",
+            "description": "¿Aplicar los changesets pendientes a InterRapidisimoDb_Dev? Revise antes el SQL con la tarea 3.",
+            "options": ["Cancelar", "Aplicar"],
+            "default": "Cancelar"
+        },
+        {
+            "id": "confirmarSync",
+            "type": "pickString",
+            "description": "¿Marcar el changeset 001 como aplicado SIN ejecutarlo?",
+            "options": ["Cancelar", "Marcar"],
+            "default": "Cancelar"
+        },
+        {
+            "id": "confirmarRollback",
+            "type": "pickString",
+            "description": "¿Deshacer el último changeset aplicado en InterRapidisimoDb_Dev?",
+            "options": ["Cancelar", "Deshacer"],
+            "default": "Cancelar"
+        }
+    ]
+}
